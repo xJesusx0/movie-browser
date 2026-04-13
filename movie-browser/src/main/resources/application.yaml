@@ -15,5 +15,8 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MariaDBDialect
+  cache:
+    type: simple
+    cache-names: movies,movies:popular,movies:top-rated,movies:genre,movies:trending,series,series:seasons,series:episodes,series:popular,series:top-rated,series:trending,search
 imdb:
   api-url:
