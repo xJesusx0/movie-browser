@@ -1,47 +1,104 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import classes from './ProfileSelector.module.css';
+import { usersApi } from '../../services/apiClient';
+import type { UserResponse } from '../../api';
 
-// Using some local mock data for profiles to mimic Netflix visual behavior
-const PROFILES = [
-    { id: '1', name: 'Jesus', color: '#E50914' },
-    { id: '2', name: 'Kids', color: '#10B981' },
-    { id: '3', name: 'Guest', color: '#3B82F6' },
-    { id: '4', name: 'Family', color: '#F59E0B' },
-    { id: '5', name: 'Add Profile', color: '#333333', isAdd: true }
-];
+const PROFILE_COLORS = ['#E50914', '#10B981', '#3B82F6', '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6', '#F97316'];
+
+function getColorForIndex(index: number): string {
+    return PROFILE_COLORS[index % PROFILE_COLORS.length];
+}
 
 export default function ProfileSelector() {
     const navigate = useNavigate();
+    const [users, setUsers] = useState<UserResponse[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
-    const handleProfileSelect = (profileId: string, isAdd: boolean = false) => {
-        if (isAdd) return; // Normally you'd open a modal to add a profile
-        
-        // Save selected profile in localStorage for simple global state
-        localStorage.setItem('activeProfile', profileId);
+    useEffect(() => {
+        const fetchUsers = async () => {
+            try {
+                setLoading(true);
+                const response = await usersApi.getAllUsers();
+                setUsers(response.data);
+                setError(null);
+            } catch (err: any) {
+                console.error('Error fetching users:', err);
+                setError(err?.response?.data?.message || err.message || 'Error occurred fetching users');
+                setUsers([]);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchUsers();
+    }, []);
+
+    const handleProfileSelect = (userId: number) => {
+        localStorage.setItem('activeProfile', userId.toString());
         navigate('/browse');
     };
+
+    if (loading) {
+        return (
+            <div className={classes.container}>
+                <div className={classes.loading}>Loading profiles...</div>
+            </div>
+        );
+    }
+
+    if (error && users.length === 0) {
+        return (
+            <div className={classes.container}>
+                <div className={classes.error}>Error loading profiles. Please try again.</div>
+            </div>
+        );
+    }
+
+    if (users.length === 0) {
+        return (
+            <div className={classes.container}>
+                <div className={classes.emptyState}>
+                    <h1 className={classes.title}>No profiles yet</h1>
+                    <p className={classes.emptyText}>Create a user to get started watching your favorite content.</p>
+                    <button 
+                        className={classes.createFirstBtn}
+                        onClick={() => navigate('/users')}
+                    >
+                        Create Profile
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className={classes.container}>
             <h1 className={classes.title}>Who's watching?</h1>
             <div className={classes.profilesWrapper}>
-                {PROFILES.map((profile) => (
-                    <div 
-                      key={profile.id} 
-                      className={classes.profileCard} 
-                      onClick={() => handleProfileSelect(profile.id, profile.isAdd)}
+                {users.map((user, index) => (
+                    <div
+                        key={user.id}
+                        className={classes.profileCard}
+                        onClick={() => handleProfileSelect(user.id!)}
                     >
-                        <div 
-                          className={classes.avatar} 
-                          style={{ backgroundColor: profile.color }}
+                        <div
+                            className={classes.avatar}
+                            style={{ backgroundColor: getColorForIndex(index) }}
                         >
-                            {profile.isAdd ? '+' : profile.name.charAt(0)}
+                            {user.username?.charAt(0).toUpperCase() || '?'}
                         </div>
-                        <span className={classes.name}>{profile.name}</span>
+                        <span className={classes.name}>{user.username || 'Unknown'}</span>
                     </div>
                 ))}
             </div>
-            <button className={classes.manageButton}>Manage Profiles</button>
+            <button 
+                className={classes.manageButton}
+                onClick={() => navigate('/users')}
+            >
+                Manage Profiles
+            </button>
         </div>
     );
 }

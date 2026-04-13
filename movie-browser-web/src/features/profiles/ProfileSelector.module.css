@@ -6,21 +6,25 @@
     align-items: center;
     background-color: var(--bg-color);
     color: var(--text-primary);
+    padding: 20px;
 }
 
 .title {
     font-size: 3.5rem;
     font-weight: 400;
     margin-bottom: 2rem;
+    text-align: center;
 }
 
 .profilesWrapper {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 2rem;
-    justify-content: center;
+    justify-items: center;
     align-items: center;
-    flex-wrap: wrap;
-    max-width: 80%;
+    max-width: 90%;
+    width: 100%;
+    margin-bottom: 3rem;
 }
 
 .profileCard {
@@ -29,6 +33,12 @@
     align-items: center;
     cursor: pointer;
     transition: transform var(--transition-speed);
+    width: 100%;
+    max-width: 180px;
+}
+
+.profileCard:hover {
+    transform: scale(1.05);
 }
 
 .avatar {
@@ -50,6 +60,9 @@
     color: var(--text-secondary);
     font-size: 1.2rem;
     transition: color var(--transition-speed);
+    text-align: center;
+    word-break: break-word;
+    max-width: 150px;
 }
 
 .profileCard:hover .avatar {
@@ -61,7 +74,7 @@
 }
 
 .manageButton {
-    margin-top: 4rem;
+    margin-top: 2rem;
     background: transparent;
     border: 1px solid var(--text-secondary);
     color: var(--text-secondary);
@@ -69,9 +82,129 @@
     font-size: 1.2rem;
     text-transform: uppercase;
     letter-spacing: 2px;
+    cursor: pointer;
+    transition: all var(--transition-speed);
 }
 
 .manageButton:hover {
     color: white;
     border-color: white;
+}
+
+.loading,
+.error {
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+}
+
+.error {
+    color: var(--primary-brand);
+}
+
+.emptyState {
+    text-align: center;
+}
+
+.emptyText {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+}
+
+.createFirstBtn {
+    background-color: var(--primary-brand);
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color var(--transition-speed);
+}
+
+.createFirstBtn:hover {
+    background-color: var(--primary-hover);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .title {
+        font-size: 2.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .profilesWrapper {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1.5rem;
+        max-width: 95%;
+    }
+
+    .avatar {
+        width: 120px;
+        height: 120px;
+        font-size: 3rem;
+    }
+
+    .name {
+        font-size: 1rem;
+        max-width: 120px;
+    }
+
+    .profileCard {
+        max-width: 150px;
+    }
+
+    .manageButton {
+        font-size: 1rem;
+        padding: 0.6rem 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 15px;
+    }
+
+    .title {
+        font-size: 2rem;
+    }
+
+    .profilesWrapper {
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 1rem;
+    }
+
+    .avatar {
+        width: 100px;
+        height: 100px;
+        font-size: 2.5rem;
+    }
+
+    .name {
+        font-size: 0.9rem;
+        max-width: 100px;
+    }
+
+    .profileCard {
+        max-width: 120px;
+    }
+}
+
+@media (min-width: 1400px) {
+    .profilesWrapper {
+        max-width: 80%;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .avatar {
+        width: 180px;
+        height: 180px;
+        font-size: 5rem;
+    }
+
+    .name {
+        font-size: 1.4rem;
+        max-width: 180px;
+    }
 }

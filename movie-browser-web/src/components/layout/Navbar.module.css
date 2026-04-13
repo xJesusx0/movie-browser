@@ -109,6 +109,7 @@
     padding: 6px;
     border-radius: var(--border-radius);
     transition: background-color 0.3s ease;
+    padding-bottom: 10px;
 }
 
 .avatarWrapper:hover {
@@ -143,7 +144,7 @@
 
 .dropdown {
     position: absolute;
-    top: calc(100% + 10px);
+    top: 100%;
     right: 0;
     background-color: var(--bg-elevated);
     border: 1px solid var(--border);
@@ -151,10 +152,19 @@
     display: flex;
     flex-direction: column;
     padding: 8px 0;
-    margin-top: 5px;
     border-radius: var(--border-radius);
     box-shadow: var(--shadow-lg);
     animation: dropdownFade 0.2s ease-out;
+}
+
+.dropdown::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: transparent;
 }
 
 @keyframes dropdownFade {
