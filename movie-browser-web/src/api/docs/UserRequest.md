@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **username** | **string** | Unique username | [default to undefined]
 **email** | **string** | User email address | [default to undefined]
-**password** | **string** | User password (plain text, will be stored as-is) | [default to undefined]
+**pin** | **string** | Optional 4-digit numeric PIN for profile access | [optional] [default to undefined]
 
 ## Example
 
@@ -18,7 +18,7 @@ import { UserRequest } from './api';
 const instance: UserRequest = {
     username,
     email,
-    password,
+    pin,
 };
 ```
 

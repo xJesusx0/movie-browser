@@ -1,6 +1,6 @@
 # UsersApi
 
-All URIs are relative to *http://localhost*
+All URIs are relative to *http://localhost:8080*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
@@ -9,6 +9,7 @@ All URIs are relative to *http://localhost*
 |[**getAllUsers**](#getallusers) | **GET** /api/v1/users | Get all users|
 |[**getUserById**](#getuserbyid) | **GET** /api/v1/users/{id} | Get a user by ID|
 |[**updateUser**](#updateuser) | **PUT** /api/v1/users/{id} | Update an existing user|
+|[**validatePin**](#validatepin) | **POST** /api/v1/users/validate-pin | Validate a user PIN|
 
 # **createUser**
 > UserResponse createUser(userRequest)
@@ -260,6 +261,59 @@ No authorization required
 |**200** | User updated successfully |  -  |
 |**404** | User not found |  -  |
 |**400** | Invalid request body |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **validatePin**
+> PinValidationResponse validatePin(pinValidationRequest)
+
+
+### Example
+
+```typescript
+import {
+    UsersApi,
+    Configuration,
+    PinValidationRequest
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new UsersApi(configuration);
+
+let pinValidationRequest: PinValidationRequest; //
+
+const { status, data } = await apiInstance.validatePin(
+    pinValidationRequest
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **pinValidationRequest** | **PinValidationRequest**|  | |
+
+
+### Return type
+
+**PinValidationResponse**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | PIN validation result |  -  |
+|**400** | Invalid request body |  -  |
+|**404** | User not found |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

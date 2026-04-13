@@ -67,6 +67,32 @@ export interface PersonDto {
     'name'?: string;
     'imageUrl'?: string;
 }
+/**
+ * Request payload for validating a user PIN
+ */
+export interface PinValidationRequest {
+    /**
+     * ID of the user to validate PIN for
+     */
+    'userId': string;
+    /**
+     * 4-digit numeric PIN to validate
+     */
+    'pin': string;
+}
+/**
+ * Response for PIN validation
+ */
+export interface PinValidationResponse {
+    /**
+     * Whether the PIN is valid
+     */
+    'valid'?: boolean;
+    /**
+     * Whether the user has a PIN configured
+     */
+    'hasPin'?: boolean;
+}
 export interface RatingDto {
     'score'?: number;
     'voteCount'?: number;
@@ -105,9 +131,9 @@ export interface UserRequest {
      */
     'email': string;
     /**
-     * User password (plain text, will be stored as-is)
+     * Optional 4-digit numeric PIN for profile access
      */
-    'password': string;
+    'pin'?: string;
 }
 /**
  * User data returned by the API
@@ -129,6 +155,10 @@ export interface UserResponse {
      * Timestamp when the user was created
      */
     'createdAt'?: string;
+    /**
+     * Whether the user has a PIN configured
+     */
+    'hasPin'?: boolean;
 }
 
 /**
@@ -1246,6 +1276,41 @@ export const UsersApiAxiosParamCreator = function (configuration?: Configuration
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @summary Validate a user PIN
+         * @param {PinValidationRequest} pinValidationRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        validatePin: async (pinValidationRequest: PinValidationRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pinValidationRequest' is not null or undefined
+            assertParamExists('validatePin', 'pinValidationRequest', pinValidationRequest)
+            const localVarPath = `/api/v1/users/validate-pin`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pinValidationRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -1320,6 +1385,19 @@ export const UsersApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['UsersApi.updateUser']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @summary Validate a user PIN
+         * @param {PinValidationRequest} pinValidationRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async validatePin(pinValidationRequest: PinValidationRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PinValidationResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.validatePin(pinValidationRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UsersApi.validatePin']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -1378,6 +1456,16 @@ export const UsersApiFactory = function (configuration?: Configuration, basePath
          */
         updateUser(id: number, userRequest: UserRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserResponse> {
             return localVarFp.updateUser(id, userRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Validate a user PIN
+         * @param {PinValidationRequest} pinValidationRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        validatePin(pinValidationRequest: PinValidationRequest, options?: RawAxiosRequestConfig): AxiosPromise<PinValidationResponse> {
+            return localVarFp.validatePin(pinValidationRequest, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -1439,6 +1527,17 @@ export class UsersApi extends BaseAPI {
      */
     public updateUser(id: number, userRequest: UserRequest, options?: RawAxiosRequestConfig) {
         return UsersApiFp(this.configuration).updateUser(id, userRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Validate a user PIN
+     * @param {PinValidationRequest} pinValidationRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public validatePin(pinValidationRequest: PinValidationRequest, options?: RawAxiosRequestConfig) {
+        return UsersApiFp(this.configuration).validatePin(pinValidationRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

@@ -1,5 +1,7 @@
 package io.github.xjesusx0.moviebrowser.users.controllers;
 
+import io.github.xjesusx0.moviebrowser.users.dto.PinValidationRequest;
+import io.github.xjesusx0.moviebrowser.users.dto.PinValidationResponse;
 import io.github.xjesusx0.moviebrowser.users.dto.UserRequest;
 import io.github.xjesusx0.moviebrowser.users.dto.UserResponse;
 import io.github.xjesusx0.moviebrowser.users.services.UserService;
@@ -10,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,7 +35,7 @@ public class UserController {
             @ApiResponse(responseCode = "400", description = "Invalid request body", content = @Content)
     })
     @PostMapping
-    public ResponseEntity<UserResponse> createUser(@RequestBody UserRequest request) {
+    public ResponseEntity<UserResponse> createUser(@RequestBody @Valid UserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(request));
     }
 
@@ -67,7 +70,7 @@ public class UserController {
     public ResponseEntity<UserResponse> updateUser(
             @Parameter(description = "ID of the user to update", required = true, example = "1")
             @PathVariable Integer id,
-            @RequestBody UserRequest request) {
+            @RequestBody @Valid UserRequest request) {
         return ResponseEntity.ok(userService.update(id, request));
     }
 
@@ -82,5 +85,18 @@ public class UserController {
             @PathVariable Integer id) {
         userService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Validate a user PIN")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "PIN validation result",
+                    content = @Content(schema = @Schema(implementation = PinValidationResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Invalid request body", content = @Content),
+            @ApiResponse(responseCode = "404", description = "User not found", content = @Content)
+    })
+    @PostMapping("/validate-pin")
+    public ResponseEntity<PinValidationResponse> validatePin(
+            @RequestBody @Valid PinValidationRequest request) {
+        return ResponseEntity.ok(userService.validatePin(request));
     }
 }

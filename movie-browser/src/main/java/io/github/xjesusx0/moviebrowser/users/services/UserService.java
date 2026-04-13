@@ -1,11 +1,14 @@
 package io.github.xjesusx0.moviebrowser.users.services;
 
-import io.github.xjesusx0.moviebrowser.users.models.User;
-import io.github.xjesusx0.moviebrowser.users.exceptions.UserNotFoundException;
+import io.github.xjesusx0.moviebrowser.users.dto.PinValidationRequest;
+import io.github.xjesusx0.moviebrowser.users.dto.PinValidationResponse;
 import io.github.xjesusx0.moviebrowser.users.dto.UserRequest;
 import io.github.xjesusx0.moviebrowser.users.dto.UserResponse;
+import io.github.xjesusx0.moviebrowser.users.exceptions.UserNotFoundException;
+import io.github.xjesusx0.moviebrowser.users.models.User;
 import io.github.xjesusx0.moviebrowser.users.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,12 +18,15 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public UserResponse create(UserRequest request) {
         User user = User.builder()
                 .username(request.username())
                 .email(request.email())
-                .password(request.password())
+                .pinHash(request.pin() != null && !request.pin().isBlank()
+                        ? passwordEncoder.encode(request.pin())
+                        : null)
                 .build();
         return toResponse(userRepository.save(user));
     }
@@ -42,7 +48,9 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundException(id));
         user.setUsername(request.username());
         user.setEmail(request.email());
-        user.setPassword(request.password());
+        if (request.pin() != null && !request.pin().isBlank()) {
+            user.setPinHash(passwordEncoder.encode(request.pin()));
+        }
         return toResponse(userRepository.save(user));
     }
 
@@ -53,12 +61,29 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
+    public PinValidationResponse validatePin(PinValidationRequest request) {
+        Integer userId = Integer.parseInt(request.userId());
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        boolean hasPin = user.getPinHash() != null && !user.getPinHash().isBlank();
+
+        if (!hasPin) {
+            return new PinValidationResponse(true, false);
+        }
+
+        boolean isValid = passwordEncoder.matches(request.pin(), user.getPinHash());
+        return new PinValidationResponse(isValid, true);
+    }
+
     private UserResponse toResponse(User user) {
+        boolean hasPin = user.getPinHash() != null && !user.getPinHash().isBlank();
         return new UserResponse(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
-                user.getCreatedAt()
+                user.getCreatedAt(),
+                hasPin
         );
     }
 }

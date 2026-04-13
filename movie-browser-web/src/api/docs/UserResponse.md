@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **username** | **string** | Unique username | [optional] [default to undefined]
 **email** | **string** | User email address | [optional] [default to undefined]
 **createdAt** | **string** | Timestamp when the user was created | [optional] [default to undefined]
+**hasPin** | **boolean** | Whether the user has a PIN configured | [optional] [default to undefined]
 
 ## Example
 
@@ -21,6 +22,7 @@ const instance: UserResponse = {
     username,
     email,
     createdAt,
+    hasPin,
 };
 ```
 

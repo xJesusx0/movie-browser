@@ -26,8 +26,8 @@ public class User {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    @Column(nullable = false, length = 255)
-    private String password;
+    @Column(name = "pin_hash", length = 255)
+    private String pinHash;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

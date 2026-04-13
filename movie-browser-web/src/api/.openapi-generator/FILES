@@ -10,6 +10,8 @@ docs/MovieDetailDto.md
 docs/MoviesApi.md
 docs/PagedResponseDtoContentSummaryDto.md
 docs/PersonDto.md
+docs/PinValidationRequest.md
+docs/PinValidationResponse.md
 docs/RatingDto.md
 docs/SearchApi.md
 docs/SeasonDto.md

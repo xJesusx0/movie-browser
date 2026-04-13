@@ -16,7 +16,7 @@ export default function UserFormModal({ user, onClose, onSaveSuccess }: UserForm
 
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const [pin, setPin] = useState('');
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -25,9 +25,14 @@ export default function UserFormModal({ user, onClose, onSaveSuccess }: UserForm
         if (user) {
             setUsername(user.username || '');
             setEmail(user.email || '');
-            setPassword(''); // Generally password is empty on edit
+            setPin(''); // PIN is never returned from backend
         }
     }, [user]);
+
+    const handlePinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+        setPin(value);
+    };
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -37,8 +42,12 @@ export default function UserFormModal({ user, onClose, onSaveSuccess }: UserForm
         const payload: UserRequest = {
             username,
             email,
-            password
         };
+
+        // Only include pin if it's provided and exactly 4 digits
+        if (pin.length === 4) {
+            payload.pin = pin;
+        }
 
         try {
             if (isEdit && user?.id) {
@@ -49,7 +58,6 @@ export default function UserFormModal({ user, onClose, onSaveSuccess }: UserForm
             onSaveSuccess();
         } catch (err: any) {
              console.error('Error saving user:', err);
-             // handle API error format ideally
              setError(err?.response?.data?.message || err.message || 'Error occurred saving user');
         } finally {
             setLoading(false);
@@ -57,48 +65,54 @@ export default function UserFormModal({ user, onClose, onSaveSuccess }: UserForm
     };
 
     return (
-        <Modal 
-            isOpen={true} 
-            onClose={onClose} 
+        <Modal
+            isOpen={true}
+            onClose={onClose}
             title={isEdit ? 'Edit User' : 'Create User'}
         >
             <form onSubmit={handleSubmit} className={classes.form}>
                 {error && <div className={classes.errorMsg}>{error}</div>}
-                
+
                 <div className={classes.field}>
                     <label htmlFor="username">Username</label>
-                    <input 
+                    <input
                         id="username"
-                        type="text" 
-                        value={username} 
-                        onChange={e => setUsername(e.target.value)} 
-                        required 
+                        type="text"
+                        value={username}
+                        onChange={e => setUsername(e.target.value)}
+                        required
                         className={classes.input}
                     />
                 </div>
 
                 <div className={classes.field}>
                     <label htmlFor="email">Email</label>
-                    <input 
+                    <input
                         id="email"
-                        type="email" 
-                        value={email} 
-                        onChange={e => setEmail(e.target.value)} 
-                        required 
+                        type="email"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        required
                         className={classes.input}
                     />
                 </div>
 
                 <div className={classes.field}>
-                    <label htmlFor="password">Password {isEdit && <small>(Leave blank to keep current)</small>}</label>
-                    <input 
-                        id="password"
-                        type="password" 
-                        value={password} 
-                        onChange={e => setPassword(e.target.value)} 
-                        required={!isEdit} 
+                    <label htmlFor="pin">
+                        Profile PIN {isEdit && <small>(Leave blank to {user?.hasPin ? 'keep current' : 'none'})</small>}
+                    </label>
+                    <input
+                        id="pin"
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={4}
+                        pattern="[0-9]*"
+                        value={pin}
+                        onChange={handlePinChange}
+                        placeholder="4-digit PIN (optional)"
                         className={classes.input}
                     />
+                    <small className={classes.fieldHint}>Optional 4-digit PIN for profile protection</small>
                 </div>
 
                 <div className={classes.actions}>

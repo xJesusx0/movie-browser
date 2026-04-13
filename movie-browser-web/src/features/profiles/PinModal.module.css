@@ -1,0 +1,192 @@
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal {
+    position: relative;
+    background-color: var(--bg-elevated);
+    border-radius: var(--border-radius-lg);
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.closeBtn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: color var(--transition-speed);
+}
+
+.closeBtn:hover {
+    color: var(--text-primary);
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.lockIcon {
+    width: 48px;
+    height: 48px;
+    color: var(--primary-brand);
+}
+
+.title {
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    text-align: center;
+    margin: 0 0 24px 0;
+    font-size: 0.95rem;
+}
+
+.subtitle .username {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pinInput {
+    display: flex;
+    justify-content: center;
+}
+
+.pinField {
+    width: 160px;
+    text-align: center;
+    font-size: 2rem;
+    letter-spacing: 1rem;
+    padding: 16px;
+    background-color: #333;
+    border: 2px solid #444;
+    border-radius: var(--border-radius);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color var(--transition-speed);
+    font-family: monospace;
+}
+
+.pinField:focus {
+    border-color: var(--primary-brand);
+    background-color: #444;
+}
+
+.pinField.error {
+    border-color: var(--primary-brand);
+    animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+}
+
+.errorMsg {
+    background-color: rgba(229, 9, 20, 0.1);
+    color: var(--primary-brand);
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid var(--primary-brand);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.cancelBtn {
+    flex: 1;
+    background-color: transparent;
+    color: var(--text-primary);
+    padding: 12px;
+    border: 1px solid #555;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color var(--transition-speed);
+}
+
+.cancelBtn:hover {
+    background-color: #333;
+}
+
+.cancelBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.submitBtn {
+    flex: 1;
+    background-color: var(--primary-brand);
+    color: #fff;
+    padding: 12px;
+    border: none;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color var(--transition-speed);
+}
+
+.submitBtn:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+}
+
+.submitBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

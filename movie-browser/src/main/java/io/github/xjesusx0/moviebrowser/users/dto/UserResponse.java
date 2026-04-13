@@ -17,5 +17,8 @@ public record UserResponse(
         String email,
 
         @Schema(description = "Timestamp when the user was created", example = "2024-01-15T10:30:00")
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+
+        @Schema(description = "Whether the user has a PIN configured", example = "true")
+        boolean hasPin
 ) {}
