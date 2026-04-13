@@ -15,7 +15,7 @@ interface ContentCarouselProps {
 export default function ContentCarousel({ title, fetchFn }: ContentCarouselProps) {
     const [items, setItems] = useState<ContentSummaryDto[]>([]);
     const [loading, setLoading] = useState(true);
-    const trackRef = useRef<HTMLDivElement>(null);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const loadContent = async () => {
@@ -47,8 +47,11 @@ export default function ContentCarousel({ title, fetchFn }: ContentCarouselProps
             <h2 className={classes.title}>{title}</h2>
             <ErrorBoundary>
                 <div className={classes.trackWrapper}>
-                    <CarouselArrows containerRef={trackRef as React.RefObject<HTMLDivElement>} />
-                    <div className={classes.track} ref={trackRef}>
+                    <CarouselArrows containerRef={scrollContainerRef as React.RefObject<HTMLDivElement>} />
+                    <div
+                        className={classes.track}
+                        ref={scrollContainerRef}
+                    >
                         {loading
                             ? Array.from({ length: 7 }).map((_, i) => <SkeletonCard key={i} />)
                             : items.map(item => (
